@@ -1,77 +1,120 @@
 # Bookworm Buddies
 
-A community site for lending books: share what's on your shelf and borrow what you haven't read. Anyone can browse, and an account is needed to request or share books. Built with plain PHP 8.1+, MySQL 8, Cloudinary and Resend, with no framework or build step.
+**A free book-sharing community for readers in Bangladesh.**
 
-## Setup
+[![CI](https://github.com/mebmrauf/bookworm-buddies/actions/workflows/ci.yml/badge.svg)](https://github.com/mebmrauf/bookworm-buddies/actions/workflows/ci.yml) · PHP 8.1+ · MIT License
 
-1. Copy `config.example.php` to `config.php` and fill in your database, Cloudinary and Resend details. Add your database's CA certificate as `ca.pem`.
-2. Load the tables from `database/schema.sql`, then the indexes from `database/scale.sql`.
-3. Optional: fill an empty database with demo content. Logins are written to `demo-accounts.txt`.
+Bookworm Buddies helps readers find books nearby and pass along the ones they have finished. Anyone can browse without an account; readers can join to lend, swap, or give away physical books. The goal is simple: make local shelves visible so a good book can find its next reader.
+
+## How it works
+
+1. **Find a book** — Browse by city, search by title or author, and filter by availability or listing type.
+2. **Make a request** — Ask to borrow a book, swap for it, or take it as a giveaway. The owner chooses whether to accept.
+3. **Arrange the handover** — Accepted requests open a private chat. Readers can agree to meet in a public place or use a courier.
+4. **Close the loop** — Track loan return dates, confirm completed exchanges, and leave ratings for the community.
+
+## What readers can do
+
+- List books to lend, give away, or swap, with meet-up or courier handover options.
+- Browse books by city and sort by newest, most requested, or top rated.
+- Manage requests, private exchange chats, return reminders, and reader ratings.
+- Share book reviews on the community blog and discover daily book quotes.
+- Use the installable web app on a phone or desktop.
+
+## Built with
+
+- **PHP 8.1+** with no application framework or front-end build step.
+- **TiDB Serverless** for the database, using its MySQL-compatible connection protocol.
+- **Cloudinary** for book-cover and profile-image uploads.
+- **Resend** for verification, account recovery, and reminder emails.
+- **Vercel** support for serverless deployment, as well as traditional PHP hosting.
+
+The search implementation uses TiDB's `fts_match_word()` function, so a plain MySQL server is not a complete drop-in replacement.
+
+## Project structure
+
+| Path | Purpose |
+|---|---|
+| `public/` | Web entry points and static assets; configure this as the document root |
+| `public/actions/` | Form handlers for account, book, request, and moderation actions |
+| `src/` | Shared database, authentication, validation, search, chat, and service code |
+| `templates/` | Shared layouts and reusable page components |
+| `database/` | Database schema and performance indexes |
+| `tools/` | CLI utilities, demo data, and end-to-end tests |
+| `api/` | Vercel serverless entry point |
+
+## Run locally
+
+### Requirements
+
+- PHP 8.1+ with `mysqli`, `mbstring`, and `curl`; `gd` is needed for image uploads.
+- A TiDB database and its CA certificate.
+- Cloudinary and Resend credentials for image uploads and email features. They can be left blank during basic local development.
+
+### Setup
+
+1. Clone the repository and create local configuration:
+
+   ```bash
+   git clone https://github.com/mebmrauf/bookworm-buddies.git
+   cd bookworm-buddies
+   cp .env.example .env
+   cp config.example.php config.php
+   ```
+
+2. Set `MYSQL_URL` in `.env` to your TiDB connection URL. Save the database CA certificate as `ca.pem` and set `MYSQL_SSL_CA=ca.pem`.
+3. Load `database/schema.sql`, then `database/scale.sql`, into the configured database.
+4. Optionally add demo data to an empty database. The generated logins are saved to `demo-accounts.txt`:
 
    ```bash
    php tools/seed.php
    php tools/seed-covers.php
    ```
 
-4. Start the site:
+5. Start the local PHP server:
 
    ```bash
    php -d upload_max_filesize=10M -d post_max_size=12M -S localhost:8000 -t public
    ```
 
-## Admin
+Then open `http://localhost:8000`.
 
-The admin area is at `/admin`, and it doesn't exist until you configure it:
+## Admin and scheduled reminders
 
-1. Create a password hash (at least 12 characters):
+The admin area is available at `/admin` after configuration. Create a password hash of at least 12 characters with:
 
-   ```bash
-   php tools/hash-password.php
-   ```
+```bash
+php tools/hash-password.php
+```
 
-2. Add your email and the hash to the `admin` block in `config.php`.
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` in `.env`.
 
-## Return reminders
+To send loan reminders automatically, set a long random `CRON_TOKEN` (for example, `openssl rand -hex 32`) and configure a daily scheduler to call `https://your-site/cron.php?token=YOUR_TOKEN`. The admin dashboard can also send reminders manually.
 
-An outside service calls a secret link once a day, which works on any host:
+## Deploy
 
-1. Set `cron_token` in `config.php` to a long random value, for example from `openssl rand -hex 32`.
-2. At a free scheduler such as cron-job.org, add a daily call to `https://your-site/cron.php?token=YOUR_TOKEN`.
+### Vercel
 
-The admin dashboard also has a button to send reminders by hand.
+Import the GitHub repository as a Vercel project, configure the environment variables from `.env` (`MYSQL_URL`, `MYSQL_SSL_CA`, `CLOUDINARY_*`, `ADMIN_*`, `APP_URL`, `CRON_TOKEN`, and `EMAIL_*`), then deploy. `vercel.json` routes requests to the PHP serverless entry point and serves static assets from the CDN. Use a Resend sender on a verified domain.
 
-## Deploying to Vercel
+### Other PHP hosts
 
-1. Push this repo to GitHub.
-2. In Vercel, click **Add New > Project** and import the repo.
-3. In **Environment Variables**, add the keys from your `.env` file (`MYSQL_URL`, `CLOUDINARY_*`, `ADMIN_*`, `APP_URL`, `CRON_TOKEN`, `EMAIL_*`).
-4. Click **Deploy**. Vercel automatically deploys the serverless functions and routes static assets to its Edge CDN.
+Set the web server's document root to `public/` so configuration and source files are not web-accessible. Set `APP_URL` to the public site URL, use HTTPS and a verified Resend sender, and configure `upload_max_filesize=10M` and `post_max_size=12M`. GD is required for image uploads.
 
-## Deploying elsewhere
+## Checks and Git workflow
 
-Point the web server's document root at `public/`, so `config.php` and everything else stay out of reach. Set `app_url` in `config.php` to the site's public address, because email links are built from it. Use a Resend sender on a verified domain. Serve the site over HTTPS, and set `upload_max_filesize` to 10M and `post_max_size` to 12M. The GD extension is required, because photos are compressed to HD before they reach Cloudinary.
-
-## Tests
+Run the end-to-end suite locally with:
 
 ```bash
 php tools/test.php
 ```
 
-GitHub Actions runs PHP syntax checks on pull requests to `main` and pushes to `main`. The end-to-end suite remains local because it requires a dedicated TiDB-compatible test database.
+The tests use a separate `bookworm_test` database created from `database/schema.sql` and `database/scale.sql`; never point it at production data. They do not send email or upload images by default. `--real-services` contacts Resend and Cloudinary and may use your service quotas.
 
-The tests start their own copy of the site on a separate `bookworm_test` database (create it once from `database/schema.sql` and `database/scale.sql`), so nothing they create appears on the real site. By default they send no email and upload no images. Adding `--real-services` calls Resend and Cloudinary for real, which uses your plan's limits, so keep it for rare final checks.
+GitHub Actions checks PHP syntax on pull requests to `main` and pushes to `main`. The end-to-end suite is not run in CI because it requires a dedicated TiDB-compatible test database. `main` is protected, and GitHub deletes merged PR branches automatically.
 
-## GitLab mirror
+The **Mirror to GitLab** workflow mirrors branches and tags to [the GitLab repository](https://gitlab.com/mebmrauf/bookworm-buddies). It requires a `GITLAB_TOKEN` repository secret with `write_repository` access. Matching refs are force-updated, and refs deleted on GitHub are pruned on GitLab; use the GitLab project only as a mirror.
 
-The **Mirror to GitLab** workflow mirrors every GitHub branch and tag to `https://gitlab.com/mebmrauf/bookworm-buddies.git` after pushes and deletions. To enable it, add a `GITLAB_TOKEN` repository secret under **Settings > Secrets and variables > Actions**. The GitLab token needs `write_repository` scope and permission to push to the target project. The mirror force-updates matching refs and removes branches or tags deleted on GitHub, so use a dedicated mirror project.
+## License
 
-## Layout
-
-| Folder | What's in it |
-|---|---|
-| `public/` | Pages and assets, the only web-accessible folder |
-| `public/actions/` | Form handlers that change data |
-| `src/` | Database, login, validation, Cloudinary and view helpers |
-| `templates/` | Shared page layout and components |
-| `database/` | Table definitions |
-| `tools/` | Demo data and tests, command line only |
+[MIT](LICENSE)
