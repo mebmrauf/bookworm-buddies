@@ -17,6 +17,8 @@ render-db-login.txt
 
 # Platform & IDE Clutter
 .vercel
+/tests/vendor/
+/.phpunit.cache/
 .claude/
 .vscode/
 .idea/

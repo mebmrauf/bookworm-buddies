@@ -95,7 +95,7 @@ To send loan reminders automatically, set a long random `CRON_TOKEN` (for exampl
 
 ### Vercel
 
-Import the GitHub repository as a Vercel project, configure the environment variables from `.env` (`MYSQL_URL`, `MYSQL_SSL_CA`, `CLOUDINARY_*`, `ADMIN_*`, `APP_URL`, `CRON_TOKEN`, and `EMAIL_*`), then deploy. `vercel.json` routes requests to the PHP serverless entry point and serves static assets from the CDN. Use a Resend sender on a verified domain.
+The production Vercel project is connected to the GitLab mirror. The GitHub **Mirror to GitLab** workflow syncs repository refs, and Vercel's Git integration deploys from the configured production branch (`main`). Configure the environment variables from `.env` (`MYSQL_URL`, `MYSQL_SSL_CA`, `CLOUDINARY_*`, `ADMIN_*`, `APP_URL`, `CRON_TOKEN`, and `EMAIL_*`). `vercel.json` routes requests to the PHP serverless entry point and serves static assets from the CDN. Use a Resend sender on a verified domain.
 
 ### Other PHP hosts
 
@@ -103,15 +103,23 @@ Set the web server's document root to `public/` so configuration and source file
 
 ## Checks and Git workflow
 
+Run the PHPUnit unit tests with:
+
+```bash
+cd tests
+composer install
+composer test
+```
+
 Run the end-to-end suite locally with:
 
 ```bash
 php tools/test.php
 ```
 
-The tests use a separate `bookworm_test` database created from `database/schema.sql` and `database/scale.sql`; never point it at production data. They do not send email or upload images by default. `--real-services` contacts Resend and Cloudinary and may use your service quotas.
+The end-to-end suite uses a separate `bookworm_test` database created from `database/schema.sql` and `database/scale.sql`; never point it at production data. It does not send email or upload images by default. `--real-services` contacts Resend and Cloudinary and may use your service quotas.
 
-GitHub Actions checks PHP syntax on pull requests to `main` and pushes to `main`. The end-to-end suite is not run in CI because it requires a dedicated TiDB-compatible test database. `main` is protected, and GitHub deletes merged PR branches automatically.
+GitHub Actions checks PHP syntax and runs the PHPUnit unit tests on pull requests to `main` and pushes to `main`. The end-to-end suite is not run in CI because it requires a dedicated TiDB-compatible test database. `main` is protected, and GitHub deletes merged PR branches automatically.
 
 The **Mirror to GitLab** workflow mirrors branches and tags to [the GitLab repository](https://gitlab.com/mebmrauf/bookworm-buddies). It requires a `GITLAB_TOKEN` repository secret with `write_repository` access. Matching refs are force-updated, and refs deleted on GitHub are pruned on GitLab; use the GitLab project only as a mirror.
 
