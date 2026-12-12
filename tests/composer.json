@@ -1,0 +1,12 @@
+{
+  "name": "mebmrauf/bookworm-buddies-tests",
+  "description": "Development-only PHPUnit tests for Bookworm Buddies",
+  "type": "project",
+  "license": "MIT",
+  "require-dev": {
+    "phpunit/phpunit": "^10.5"
+  },
+  "scripts": {
+    "test": "phpunit --configuration phpunit.xml"
+  }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="../src/validation.php" colors="true" cacheDirectory="../.phpunit.cache">
+    <testsuites>
+        <testsuite name="Bookworm Buddies unit tests">
+            <directory>unit</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>
