@@ -61,6 +61,10 @@ GitHub Actions runs PHP syntax checks on pull requests to `main` and pushes to `
 
 The tests start their own copy of the site on a separate `bookworm_test` database (create it once from `database/schema.sql` and `database/scale.sql`), so nothing they create appears on the real site. By default they send no email and upload no images. Adding `--real-services` calls Resend and Cloudinary for real, which uses your plan's limits, so keep it for rare final checks.
 
+## GitLab mirror
+
+The **Mirror to GitLab** workflow mirrors every GitHub branch and tag to `https://gitlab.com/mebmrauf/bookworm-buddies.git` after pushes and deletions. To enable it, add a `GITLAB_TOKEN` repository secret under **Settings > Secrets and variables > Actions**. The GitLab token needs `write_repository` scope and permission to push to the target project. The mirror force-updates matching refs and removes branches or tags deleted on GitHub, so use a dedicated mirror project.
+
 ## Layout
 
 | Folder | What's in it |
