@@ -57,6 +57,8 @@ Point the web server's document root at `public/`, so `config.php` and everythin
 php tools/test.php
 ```
 
+GitHub Actions runs PHP syntax checks on pull requests to `main` and pushes to `main`. The end-to-end suite remains local because it requires a dedicated TiDB-compatible test database.
+
 The tests start their own copy of the site on a separate `bookworm_test` database (create it once from `database/schema.sql` and `database/scale.sql`), so nothing they create appears on the real site. By default they send no email and upload no images. Adding `--real-services` calls Resend and Cloudinary for real, which uses your plan's limits, so keep it for rare final checks.
 
 ## Layout
