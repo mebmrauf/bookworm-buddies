@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../src/bootstrap.php';
+header('X-Robots-Tag: noindex, nofollow');
 
 if ($userID) {
     go('/home.php');

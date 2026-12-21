@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <?php
+    $canonicalBase = rtrim(config('app_url') ?: '', '/');
+    $canonicalPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    if ($canonicalBase !== '' && preg_match('#^/(?![/\\\\])[^\x00-\x1f\x7f]*$#D', $canonicalPath)):
+    ?>
+    <link rel="canonical" href="<?= e($canonicalBase . $canonicalPath) ?>">
+    <?php endif; ?>
     <?php include __DIR__ . '/pwa-head.php'; ?>
     <title><?= $pageTitle === 'Bookworm Buddies' ? e($pageTitle) : e($pageTitle) . ' - Bookworm Buddies' ?></title>
     <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
