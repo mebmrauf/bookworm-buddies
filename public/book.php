@@ -89,7 +89,7 @@ include __DIR__ . '/../templates/top.php';
                     <button type="submit" class="btn btn--ghost"><?= $myRating ? 'Update' : 'Save rating' ?></button>
                 </form>
             <?php else: ?>
-                <p class="muted"><a class="link" href="/signin.php?next=<?= urlencode("/book.php?id=$bookID") ?>">Sign in</a> to rate this book.</p>
+                <p class="muted"><a class="link" rel="nofollow" href="/signin.php?next=<?= urlencode("/book.php?id=$bookID") ?>">Sign in</a> to rate this book.</p>
             <?php endif; ?>
         </section>
 
@@ -126,7 +126,7 @@ include __DIR__ . '/../templates/top.php';
             <?php elseif ($isBusy): ?>
                 <span class="tag">Not Available</span>
             <?php elseif (!$userID): ?>
-                <a class="btn btn--primary" href="/signin.php?next=<?= urlencode("/book.php?id=$bookID") ?>">Sign in to request</a>
+                <a class="btn btn--primary" rel="nofollow" href="/signin.php?next=<?= urlencode("/book.php?id=$bookID") ?>">Sign in to request</a>
             <?php endif; ?>
         </div>
         <?php if ($isOwner && $book['removed_at']): ?>
@@ -219,7 +219,7 @@ include __DIR__ . '/../templates/top.php';
     </ul>
 
     <?php if (!$userID): ?>
-        <p><a class="link" href="/signin.php?next=<?= urlencode("/book.php?id=$bookID") ?>">Sign in</a> to leave feedback.</p>
+        <p><a class="link" rel="nofollow" href="/signin.php?next=<?= urlencode("/book.php?id=$bookID") ?>">Sign in</a> to leave feedback.</p>
     <?php elseif (!$isOwner && $book['showcase']): ?>
         <form class="form" action="/actions/feedback-add.php" method="post">
             <?= csrf_field() ?>
